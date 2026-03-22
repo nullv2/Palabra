@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Palabra</title>
+<meta name="description" content="Palabra — învață cuvinte noi în spaniolă">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palabra">
+<meta name="theme-color" content="#1a1917">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button,input,textarea{-webkit-appearance:none;appearance:none}
+a,button,input,textarea{touch-action:manipulation}
+
+:root, [data-theme="light"] {
+  --bg: #f8f6f2;
+  --surface: #fffef9;
+  --surface-alt: #f2efe8;
+  --text: #2c2a25;
+  --text-soft: #6b675d;
+  --text-faint: #9e9a90;
+  --accent: #c45d3e;
+  --accent-soft: #e8a48f;
+  --accent-bg: #fdf0ec;
+  --accent-hover: #b05236;
+  --success: #4a8c5c;
+  --success-bg: #e8f5ec;
+  --error: #c44040;
+  --error-bg: #fdeaea;
+  --border: #e8e5dc;
+  --radius: 12px;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1917;
+  --surface: #242320;
+  --surface-alt: #2e2d29;
+  --text: #e8e5dc;
+  --text-soft: #a09c91;
+  --text-faint: #6b675d;
+  --accent: #e07a5a;
+  --accent-soft: #8b4a35;
+  --accent-bg: #2d1f18;
+  --accent-hover: #c96a4a;
+  --success: #6ab47a;
+  --success-bg: #1a2e1f;
+  --error: #e06060;
+  --error-bg: #2e1a1a;
+  --border: #3a3833;
+}
+
+[data-theme="night"] {
+  --bg: #0e0e12;
+  --surface: #16161c;
+  --surface-alt: #1e1e26;
+  --text: #d0cec6;
+  --text-soft: #8886a0;
+  --text-faint: #55536b;
+  --accent: #c49a7e;
+  --accent-soft: #6b5344;
+  --accent-bg: #221c18;
+  --accent-hover: #a8826a;
+  --success: #7db88a;
+  --success-bg: #151f18;
+  --error: #d47070;
+  --error-bg: #241515;
+  --border: #282832;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  padding-top: env(safe-area-inset-top, 0);
+}
+.nav-inner {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  height: 56px;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--accent);
+  margin-right: auto;
+  letter-spacing: -0.01em;
+}
+.nav-link {
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  padding: 8px 14px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+  letter-spacing: 0.01em;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-alt); }
+.nav-link.active { color: var(--accent); background: var(--accent-bg); }
+
+/* ── MAIN ── */
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 20px calc(80px + env(safe-area-inset-bottom, 0));
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── SECTION HEADERS ── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+.section-sub {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+/* ── QUIZ CARDS ── */
+.quiz-list { display: flex; flex-direction: column; gap: 12px; }
+
+.quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.quiz-card:hover {
+  border-color: var(--accent-soft);
+  box-shadow: 0 2px 12px rgba(196,93,62,0.08);
+}
+.quiz-card-body { flex: 1; min-width: 0; }
+.quiz-card-title {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.quiz-card-meta {
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+.quiz-card-best {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-bg);
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.quiz-card-arrow {
+  color: var(--text-faint);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.quiz-card-imported {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-left: 8px;
+}
+
+.quiz-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.delete-quiz-btn {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  transition: color 0.2s, background 0.2s;
+  line-height: 1;
+}
+.delete-quiz-btn:hover {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+/* ── QUIZ PLAYER ── */
+.player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.player-back {
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 6px 0;
+  font-weight: 500;
+}
+.player-back:hover { color: var(--text); }
+.player-progress-text {
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--surface-alt);
+  border-radius: 2px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.player-word-area {
+  text-align: left;
+  margin-bottom: 32px;
+}
+.player-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.player-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+.listen-btn {
+  background: none;
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.listen-btn:hover {
+  border-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.option-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.15s, transform 0.1s;
+}
+.option-btn:hover:not(.answered) {
+  border-color: var(--accent-soft);
+  background: var(--accent-bg);
+}
+.option-btn:active:not(.answered) { transform: scale(0.985); }
+
+.option-btn.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+.option-btn.wrong {
+  border-color: var(--error);
+  background: var(--error-bg);
+  color: var(--error);
+}
+.option-btn.answered { cursor: default; }
+.option-btn.show-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.player-feedback {
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-height: 24px;
+  margin-bottom: 16px;
+}
+.feedback-correct { color: var(--success); }
+.feedback-wrong { color: var(--error); }
+
+.next-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, background 0.2s, transform 0.1s;
+}
+.next-btn.visible { opacity: 1; pointer-events: auto; }
+.next-btn:hover { background: var(--accent-hover); }
+.next-btn:active { transform: scale(0.98); }
+
+/* ── RESULTS ── */
+.results-card {
+  text-align: center;
+  padding: 40px 20px;
+}
+.results-score {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.results-label {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}
+.results-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin-bottom: 32px;
+}
+.results-actions {
+  display: flex;
+  gap: 10px;
+}
+.results-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border) !important;
+}
+.btn-secondary:hover { background: var(--border); }
+
+/* ── IMPORT ── */
+.import-section { margin-bottom: 32px; }
+
+.gen-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.gen-form-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  margin-bottom: 4px;
+}
+.gen-form-sub {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+.gen-field {
+  margin-bottom: 14px;
+}
+.gen-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+.gen-input {
+  width: 100%;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.gen-input:focus { border-color: var(--accent-soft); }
+.gen-input::placeholder { color: var(--text-faint); }
+.gen-count-btns {
+  display: flex;
+  gap: 8px;
+}
+.gen-count-btn {
+  flex: 1;
+  padding: 10px 0;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.gen-count-btn:hover { border-color: var(--accent-soft); color: var(--text); }
+.gen-count-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.gen-copy-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 13px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 6px;
+}
+.gen-copy-btn:hover { background: var(--accent-hover); }
+.gen-copy-btn:active { transform: scale(0.98); }
+.gen-copy-btn.copied {
+  background: var(--success);
+}
+.gen-copy-btn.import-btn {
+  margin-top: 12px;
+}
+
+.import-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.import-divider::before, .import-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.import-paste-area {
+  width: 100%;
+  min-height: 100px;
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--text);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  line-height: 1.5;
+}
+.import-paste-area:focus { border-color: var(--accent-soft); }
+.import-paste-area::placeholder { color: var(--text-faint); }
+
+.import-msg {
+  margin-top: 16px;
+  min-height: 20px;
+}
+.import-toast {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeIn 0.25s ease;
+}
+.import-toast.toast-success {
+  background: var(--success-bg);
+  border: 1px solid var(--success);
+}
+.import-toast.toast-error {
+  background: var(--error-bg);
+  border: 1px solid var(--error);
+}
+.toast-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.toast-body { flex: 1; min-width: 0; }
+.toast-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  margin-bottom: 2px;
+}
+.toast-success .toast-title { color: var(--success); }
+.toast-error .toast-title { color: var(--error); }
+.toast-detail {
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.toast-action {
+  margin-top: 10px;
+  display: inline-block;
+  background: var(--success);
+  color: #fff;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.toast-action:hover { opacity: 0.85; }
+
+/* ── HISTORY ── */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+
+.history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.history-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.history-header:hover { background: var(--surface-alt); }
+.history-score {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: var(--accent);
+  min-width: 52px;
+  text-align: center;
+}
+.history-info { flex: 1; }
+.history-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  margin-bottom: 2px;
+}
+.history-meta {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.history-tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.history-tag.tag-correct { background: var(--success-bg); color: var(--success); }
+.history-tag.tag-wrong { background: var(--error-bg); color: var(--error); }
+.history-chevron {
+  font-size: 1.1rem;
+  color: var(--text-faint);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.history-item.open .history-chevron { transform: rotate(90deg); }
+.history-detail {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+}
+.history-item.open .history-detail { display: block; }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-soft);
+}
+.empty-state-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+.empty-state-text {
+  font-size: 0.9375rem;
+}
+
+/* ── THEME TOGGLE ── */
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--text-soft);
+  transition: border-color 0.2s, background 0.2s;
+  margin-left: 6px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.theme-toggle:hover {
+  border-color: var(--accent-soft);
+  background: var(--surface-alt);
+}
+
+/* ── REVIEW LIST ── */
+.review-section {
+  margin-top: 28px;
+  text-align: left;
+}
+.review-heading {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.review-item {
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.review-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 1px;
+}
+.review-icon.correct-icon {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.review-icon.wrong-icon {
+  background: var(--error-bg);
+  color: var(--error);
+}
+.review-body { flex: 1; min-width: 0; }
+.review-spanish {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  margin-bottom: 3px;
+}
+.review-answer {
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.review-answer .your-pick {
+  color: var(--error);
+  text-decoration: line-through;
+}
+.review-answer .correct-pick {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeOverlay 0.15s ease;
+}
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px 24px 20px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  animation: fadeIn 0.2s ease;
+}
+.modal-title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+.modal-text {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+.modal-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s;
+}
+.modal-cancel {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border) !important;
+}
+.modal-cancel:hover { background: var(--border); }
+.modal-danger {
+  background: var(--error);
+  color: #fff;
+}
+.modal-danger:hover { opacity: 0.9; }
+
+/* ── TRANSITIONS ── */
+.fade-in {
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MOBILE ── */
+@media (max-width: 480px) {
+  .nav-inner { height: 50px; }
+  .nav-brand { font-size: 1.1rem; }
+  .nav-link { padding: 7px 9px; font-size: 0.75rem; }
+  main { padding: 18px 14px 60px; }
+  .section-title { font-size: 1.4rem; }
+  .section-sub { font-size: 0.8125rem; margin-bottom: 20px; }
+  .quiz-card { padding: 16px 18px; }
+  .player-word { font-size: 2rem; }
+  .option-btn { padding: 14px 16px; font-size: 0.9375rem; min-height: 48px; }
+  .next-btn { padding: 16px; min-height: 48px; }
+  .results-actions { flex-direction: column; }
+  .gen-form { padding: 18px; }
+  .gen-copy-btn { padding: 15px; min-height: 48px; }
+  .import-paste-area { min-height: 80px; }
+  .review-item { padding: 12px 14px; }
+  .history-header { padding: 14px 16px; }
+  .theme-toggle { width: 30px; height: 30px; font-size: 0.875rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">Palabra</div>
+    <button class="nav-link active" data-view="library">Quiz-uri</button>
+    <button class="nav-link" data-view="import">Import</button>
+    <button class="nav-link" data-view="history">Istoric</button>
+    <button class="theme-toggle" id="theme-toggle" onclick="cycleTheme()" title="Schimbă tema"></button>
+  </div>
+</nav>
+
+<main>
+  <!-- LIBRARY VIEW -->
+  <div id="view-library" class="view active">
+    <h1 class="section-title">Quiz-uri</h1>
+    <p class="section-sub">Alege un quiz și începe să înveți</p>
+    <div id="quiz-list" class="quiz-list"></div>
+  </div>
+
+  <!-- PLAYER VIEW -->
+  <div id="view-player" class="view">
+    <div class="player-header">
+      <button class="player-back" onclick="exitQuiz()">&#8592; Înapoi</button>
+      <span class="player-progress-text" id="progress-text"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div id="player-content"></div>
+  </div>
+
+  <!-- IMPORT VIEW -->
+  <div id="view-import" class="view">
+    <h1 class="section-title">Importă quiz-uri</h1>
+    <p class="section-sub">Generează quiz-uri cu ChatGPT și lipește răspunsul aici</p>
+
+    <div class="import-section">
+      <div class="gen-form">
+        <div class="gen-form-title">Generează cu ChatGPT</div>
+        <div class="gen-form-sub">Completează tema, copiază promptul, și trimite-l la ChatGPT</div>
+        <div class="gen-field">
+          <label class="gen-label" for="gen-theme">Tema quiz-ului</label>
+          <input class="gen-input" id="gen-theme" type="text" placeholder='ex: Mâncare și băuturi, Familia, La doctor...'>
+        </div>
+        <div class="gen-field">
+          <label class="gen-label">Câte întrebări</label>
+          <div class="gen-count-btns" id="gen-count-btns">
+            <button class="gen-count-btn active" data-count="10">10</button>
+            <button class="gen-count-btn" data-count="20">20</button>
+            <button class="gen-count-btn" data-count="50">50</button>
+            <button class="gen-count-btn" data-count="100">100</button>
+          </div>
+        </div>
+        <button class="gen-copy-btn" id="gen-copy-btn" onclick="copyGeneratedPrompt()">Copiază promptul pentru ChatGPT</button>
+      </div>
+
+      <div class="import-divider">Apoi lipește răspunsul aici</div>
+
+      <textarea class="import-paste-area" id="import-input" placeholder='Lipește aici JSON-ul primit de la ChatGPT...'></textarea>
+      <button class="gen-copy-btn import-btn" onclick="importQuiz()">Importă quiz</button>
+      <div class="import-msg" id="import-msg"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="view-history" class="view">
+    <h1 class="section-title">Istoric</h1>
+    <p class="section-sub">Quiz-urile pe care le-ai terminat</p>
+    <div id="history-list"></div>
+  </div>
+</main>
+
+<script>
+// ── DATA ──
+const BUILTIN_QUIZZES = [
+  {
+    id: "builtin-1",
+    title: "Direcții și locuri",
+    builtin: true,
+    questions: [
+      {q:"la dirección", a:"adresă", wrong:["stradă","clădire","cartier"]},
+      {q:"la calle", a:"stradă", wrong:["oraș","casă","pod"]},
+      {q:"la avenida", a:"bulevard", wrong:["râu","parc","piață"]},
+      {q:"el paseo", a:"plimbare", wrong:["drum","piață","gară"]},
+      {q:"la plaza", a:"piață", wrong:["școală","gară","biserică"]},
+      {q:"la estación", a:"gară", wrong:["aeroport","muzeu","spital"]},
+      {q:"el aeropuerto", a:"aeroport", wrong:["gară","port","hotel"]},
+      {q:"el hospital", a:"spital", wrong:["farmacie","școală","biserică"]}
+    ]
+  },
+  {
+    id: "builtin-2",
+    title: "Numere și timp",
+    builtin: true,
+    questions: [
+      {q:"uno", a:"unu", wrong:["doi","trei","zero"]},
+      {q:"diez", a:"zece", wrong:["cinci","douăzeci","opt"]},
+      {q:"cien", a:"o sută", wrong:["o mie","zece","cincizeci"]},
+      {q:"la hora", a:"ora", wrong:["minutul","ziua","săptămâna"]},
+      {q:"el minuto", a:"minutul", wrong:["ora","secunda","ziua"]},
+      {q:"hoy", a:"azi", wrong:["mâine","ieri","acum"]},
+      {q:"mañana", a:"mâine", wrong:["azi","ieri","seara"]},
+      {q:"la semana", a:"săptămâna", wrong:["luna","anul","ziua"]}
+    ]
+  },
+  {
+    id: "builtin-3",
+    title: "Salutări și expresii de bază",
+    builtin: true,
+    questions: [
+      {q:"hola", a:"salut", wrong:["pa","mulțumesc","scuze"]},
+      {q:"buenos días", a:"bună dimineața", wrong:["noapte bună","la revedere","bună seara"]},
+      {q:"gracias", a:"mulțumesc", wrong:["scuze","te rog","salut"]},
+      {q:"por favor", a:"te rog", wrong:["mulțumesc","scuze","cu plăcere"]},
+      {q:"lo siento", a:"îmi pare rău", wrong:["te rog","cu plăcere","salut"]},
+      {q:"adiós", a:"la revedere", wrong:["salut","bine","scuze"]},
+      {q:"buenas noches", a:"noapte bună", wrong:["bună dimineața","bună ziua","la revedere"]},
+      {q:"de nada", a:"cu plăcere", wrong:["mulțumesc","scuze","salut"]}
+    ]
+  }
+];
+
+function buildPrompt(theme, count) {
+  return `Creează un quiz de vocabular spaniolă → română pe tema: "${theme}".
+
+Fă exact ${count} întrebări. Returnează STRICT un singur JSON cu acest format, fără explicații:
+
+{"title":"${theme}","questions":[{"q":"cuvânt în spaniolă","a":"traducere corectă","wrong":["greșit 1","greșit 2","greșit 3"]}]}
+
+Reguli:
+- "q" = cuvântul/expresia în spaniolă
+- "a" = traducerea corectă în română
+- "wrong" = exact 3 variante greșite dar plauzibile, în română
+- Returnează DOAR JSON-ul, nimic altceva`;
+}
+
+// ── STATE ──
+let allQuizzes = [];
+let currentQuiz = null;
+let currentIndex = 0;
+let currentScore = 0;
+let answered = false;
+let results = []; // {q, correct, picked, isCorrect}
+
+// ── STORAGE ──
+function loadImported() {
+  try { return JSON.parse(localStorage.getItem('es-imported') || '[]'); } catch { return []; }
+}
+function saveImported(list) {
+  localStorage.setItem('es-imported', JSON.stringify(list));
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('es-history') || '[]'); } catch { return []; }
+}
+function saveHistory(list) {
+  localStorage.setItem('es-history', JSON.stringify(list));
+}
+function loadBestScores() {
+  try { return JSON.parse(localStorage.getItem('es-best') || '{}'); } catch { return {}; }
+}
+function saveBestScores(obj) {
+  localStorage.setItem('es-best', JSON.stringify(obj));
+}
+
+// ── NAV ──
+document.querySelectorAll('.nav-link').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  const view = document.getElementById('view-' + name);
+  if (view) {
+    view.classList.add('active');
+    view.classList.add('fade-in');
+    setTimeout(() => view.classList.remove('fade-in'), 300);
+  }
+  const navBtn = document.querySelector(`.nav-link[data-view="${name}"]`);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (name === 'library') renderLibrary();
+  if (name === 'history') renderHistory();
+}
+
+// ── LIBRARY ──
+function getAllQuizzes() {
+  const imported = loadImported();
+  return [...BUILTIN_QUIZZES, ...imported];
+}
+
+function renderLibrary() {
+  allQuizzes = getAllQuizzes();
+  const best = loadBestScores();
+  const el = document.getElementById('quiz-list');
+
+  if (allQuizzes.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📚</div><div class="empty-state-text">Niciun quiz disponibil</div></div>`;
+    return;
+  }
+
+  el.innerHTML = allQuizzes.map((quiz, i) => {
+    const total = quiz.questions.length * 10;
+    const bestScore = best[quiz.id];
+    const hasBest = bestScore !== undefined;
+    const isImported = !quiz.builtin;
+
+    return `<div class="quiz-card" onclick="startQuiz(${i})">
+      <div class="quiz-card-body">
+        <div class="quiz-card-title">${esc(quiz.title)}${isImported ? '<span class="quiz-card-imported">importat</span>' : ''}</div>
+        <div class="quiz-card-meta">${quiz.questions.length} întrebări</div>
+      </div>
+      <div class="quiz-card-actions">
+        ${hasBest ? `<span class="quiz-card-best">${bestScore}/${total}</span>` : ''}
+        ${isImported ? `<button class="delete-quiz-btn" onclick="deleteQuiz(event, '${quiz.id}')" title="Șterge quiz-ul">✕</button>` : ''}
+        <span class="quiz-card-arrow">›</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteQuiz(e, id) {
+  e.stopPropagation();
+  showModal(
+    'Șterge quiz-ul?',
+    'Quiz-ul va fi șters definitiv. Această acțiune nu poate fi anulată.',
+    'Șterge',
+    () => {
+      const imported = loadImported().filter(q => q.id !== id);
+      saveImported(imported);
+      const best = loadBestScores();
+      delete best[id];
+      saveBestScores(best);
+      renderLibrary();
+    }
+  );
+}
+
+function showModal(title, text, actionLabel, onConfirm) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-title">${title}</div>
+      <div class="modal-text">${text}</div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="this.closest('.modal-overlay').remove()">Anulează</button>
+        <button class="modal-danger" id="modal-confirm-btn">${actionLabel}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.getElementById('modal-confirm-btn').addEventListener('click', () => { overlay.remove(); onConfirm(); });
+}
+
+// ── QUIZ PLAYER ──
+function startQuiz(idx) {
+  allQuizzes = getAllQuizzes();
+  currentQuiz = allQuizzes[idx];
+  currentIndex = 0;
+  currentScore = 0;
+  answered = false;
+  results = [];
+
+  // Hide nav active states, show player
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-player').classList.add('active');
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = currentQuiz.questions[currentIndex];
+  const total = currentQuiz.questions.length;
+
+  document.getElementById('progress-text').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${((currentIndex) / total) * 100}%`;
+
+  // Shuffle options
+  const options = shuffle([q.a, ...q.wrong]);
+
+  document.getElementById('player-content').innerHTML = `
+    <div class="player-word-area fade-in">
+      <div class="player-label">Traduce din spaniolă</div>
+      <div class="player-word">${esc(q.q)}</div>
+      <button class="listen-btn" onclick="speak('${esc(q.q)}')">&#9654; Ascultă</button>
+    </div>
+    <div class="options-list">
+      ${options.map(opt => `<button class="option-btn" onclick="answer(this, '${esc(opt)}', '${esc(q.a)}')">${esc(opt)}</button>`).join('')}
+    </div>
+    <div class="player-feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Următoarea</button>
+  `;
+}
+
+function answer(btn, selected, correct) {
+  if (answered) return;
+  answered = true;
+
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach(b => {
+    b.classList.add('answered');
+    const text = b.textContent;
+    if (text === correct) b.classList.add('show-correct');
+  });
+
+  const fb = document.getElementById('feedback');
+  const isCorrect = selected === correct;
+  results.push({
+    q: currentQuiz.questions[currentIndex].q,
+    correct: correct,
+    picked: selected,
+    isCorrect: isCorrect
+  });
+
+  if (isCorrect) {
+    btn.classList.remove('show-correct');
+    btn.classList.add('correct');
+    currentScore += 10;
+    fb.innerHTML = '<span class="feedback-correct">Corect!</span>';
+  } else {
+    btn.classList.add('wrong');
+    fb.innerHTML = `<span class="feedback-wrong">Greșit — răspunsul corect: ${esc(correct)}</span>`;
+  }
+
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (currentIndex < currentQuiz.questions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  const total = currentQuiz.questions.length * 10;
+  const pct = Math.round((currentScore / total) * 100);
+  const correctCount = results.filter(r => r.isCorrect).length;
+  const wrongCount = results.length - correctCount;
+
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('progress-text').textContent = 'Terminat';
+
+  // Save to history (include detailed results)
+  const history = loadHistory();
+  history.unshift({
+    title: currentQuiz.title,
+    score: currentScore,
+    total: total,
+    date: new Date().toISOString(),
+    details: results.map(r => ({ q: r.q, correct: r.correct, picked: r.picked, ok: r.isCorrect }))
+  });
+  saveHistory(history);
+
+  // Save best score
+  const best = loadBestScores();
+  if (!best[currentQuiz.id] || currentScore > best[currentQuiz.id]) {
+    best[currentQuiz.id] = currentScore;
+    saveBestScores(best);
+  }
+
+  // Build review items — wrong first, then correct
+  const wrongItems = results.filter(r => !r.isCorrect);
+  const correctItems = results.filter(r => r.isCorrect);
+
+  let reviewHTML = '';
+  if (wrongItems.length > 0) {
+    reviewHTML += `<div class="review-heading">De repetat (${wrongItems.length})</div><div class="review-list">`;
+    reviewHTML += wrongItems.map(r => `
+      <div class="review-item">
+        <div class="review-icon wrong-icon">✕</div>
+        <div class="review-body">
+          <div class="review-spanish">${esc(r.q)}</div>
+          <div class="review-answer">
+            <span class="your-pick">${esc(r.picked)}</span> → <span class="correct-pick">${esc(r.correct)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    reviewHTML += '</div>';
+  }
+
+  if (correctItems.length > 0) {
+    reviewHTML += `<div class="review-heading" style="margin-top:20px">Corecte (${correctItems.length})</div><div class="review-list">`;
+    reviewHTML += correctItems.map(r => `
+      <div class="review-item">
+        <div class="review-icon correct-icon">&#10003;</div>
+        <div class="review-body">
+          <div class="review-spanish">${esc(r.q)}</div>
+          <div class="review-answer"><span class="correct-pick">${esc(r.correct)}</span></div>
+        </div>
+      </div>
+    `).join('');
+    reviewHTML += '</div>';
+  }
+
+  document.getElementById('player-content').innerHTML = `
+    <div class="results-card fade-in">
+      <div class="results-score">${pct}%</div>
+      <div class="results-label">${currentScore} din ${total} puncte — ${correctCount} corecte, ${wrongCount} greșite</div>
+      <div class="results-title">${esc(currentQuiz.title)}</div>
+      <div class="results-actions">
+        <button class="btn-secondary" onclick="exitQuiz()">Înapoi</button>
+        <button class="btn-primary" onclick="restartQuiz()">Repetă</button>
+      </div>
+    </div>
+    <div class="review-section fade-in">${reviewHTML}</div>
+  `;
+}
+
+function restartQuiz() {
+  currentIndex = 0;
+  currentScore = 0;
+  results = [];
+  renderQuestion();
+}
+
+function exitQuiz() {
+  switchView('library');
+}
+
+// ── IMPORT ──
+// Count buttons
+let selectedCount = 10;
+document.getElementById('gen-count-btns').addEventListener('click', function(e) {
+  const btn = e.target.closest('.gen-count-btn');
+  if (!btn) return;
+  this.querySelectorAll('.gen-count-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedCount = parseInt(btn.dataset.count);
+});
+
+function copyGeneratedPrompt() {
+  const theme = document.getElementById('gen-theme').value.trim();
+  const count = selectedCount;
+  const btn = document.getElementById('gen-copy-btn');
+
+  if (!theme) {
+    document.getElementById('gen-theme').focus();
+    btn.textContent = 'Scrie o temă mai întâi!';
+    setTimeout(() => btn.textContent = 'Copiază promptul pentru ChatGPT', 2000);
+    return;
+  }
+
+  const prompt = buildPrompt(theme, count);
+  const onSuccess = () => {
+    btn.textContent = 'Copiat! Acum trimite-l la ChatGPT';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiază promptul pentru ChatGPT';
+      btn.classList.remove('copied');
+    }, 3000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(prompt).then(onSuccess).catch(() => fallbackCopy(prompt, onSuccess, btn));
+  } else {
+    fallbackCopy(prompt, onSuccess, btn);
+  }
+}
+
+function fallbackCopy(text, onSuccess, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); onSuccess(); } catch(e) { btn.textContent = 'Eroare la copiere'; }
+  document.body.removeChild(ta);
+}
+
+function importQuiz() {
+  const input = document.getElementById('import-input');
+  const msg = document.getElementById('import-msg');
+  let raw = input.value.trim();
+
+  if (!raw) return;
+
+  // Strip markdown code fences if ChatGPT wraps it
+  raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    showImportMsg(msg, { type: 'error', title: 'JSON invalid', detail: 'ChatGPT nu a returnat un JSON valid. Încearcă din nou sau cere-i să repete.' });
+    return;
+  }
+
+  // Validate
+  if (!data.title || typeof data.title !== 'string') {
+    showImportMsg(msg, { type: 'error', title: 'Format greșit', detail: 'Lipsește titlul quiz-ului. Cere-i lui ChatGPT să adauge "title".' });
+    return;
+  }
+  if (!Array.isArray(data.questions) || data.questions.length === 0) {
+    showImportMsg(msg, { type: 'error', title: 'Format greșit', detail: 'Nu sunt întrebări în JSON. Verifică răspunsul de la ChatGPT.' });
+    return;
+  }
+  for (let i = 0; i < data.questions.length; i++) {
+    const q = data.questions[i];
+    if (!q.q || !q.a || !Array.isArray(q.wrong) || q.wrong.length < 2) {
+      showImportMsg(msg, { type: 'error', title: 'Format greșit', detail: `Întrebarea ${i + 1} nu are structura corectă (lipsesc "q", "a" sau "wrong").` });
+      return;
+    }
+  }
+
+  // Save
+  const imported = loadImported();
+  data.id = 'import-' + Date.now();
+  imported.push(data);
+  saveImported(imported);
+
+  const quizIdx = getAllQuizzes().length;
+  input.value = '';
+  showImportMsg(msg, {
+    type: 'success',
+    title: 'Quiz importat!',
+    detail: `„${data.title}" — ${data.questions.length} întrebări`,
+    action: { label: 'Începe quiz-ul', onclick: `startQuiz(${quizIdx - 1})` }
+  });
+}
+
+function showImportMsg(el, opts) {
+  if (opts.type === 'success') {
+    el.innerHTML = `
+      <div class="import-toast toast-success">
+        <span class="toast-icon">&#10003;</span>
+        <div class="toast-body">
+          <div class="toast-title">${opts.title}</div>
+          <div class="toast-detail">${opts.detail}</div>
+          ${opts.action ? `<button class="toast-action" onclick="${opts.action.onclick}">${opts.action.label}</button>` : ''}
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="import-toast toast-error">
+        <span class="toast-icon">!</span>
+        <div class="toast-body">
+          <div class="toast-title">${opts.title}</div>
+          <div class="toast-detail">${opts.detail}</div>
+        </div>
+      </div>`;
+  }
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const history = loadHistory();
+  const el = document.getElementById('history-list');
+
+  if (history.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">Termină un quiz ca să apară aici</div></div>`;
+    return;
+  }
+
+  el.innerHTML = history.map((h, idx) => {
+    const d = new Date(h.date);
+    const dateStr = d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' });
+    const timeStr = d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+    const pct = Math.round((h.score / h.total) * 100);
+    const details = h.details || [];
+    const correctCount = details.filter(r => r.ok).length;
+    const wrongCount = details.filter(r => !r.ok).length;
+
+    // Build detail review
+    let detailHTML = '';
+    if (details.length > 0) {
+      const wrongItems = details.filter(r => !r.ok);
+      const correctItems = details.filter(r => r.ok);
+
+      if (wrongItems.length > 0) {
+        detailHTML += `<div class="review-heading">De repetat (${wrongItems.length})</div><div class="review-list">`;
+        detailHTML += wrongItems.map(r => `
+          <div class="review-item">
+            <div class="review-icon wrong-icon">✕</div>
+            <div class="review-body">
+              <div class="review-spanish">${esc(r.q)}</div>
+              <div class="review-answer"><span class="your-pick">${esc(r.picked)}</span> → <span class="correct-pick">${esc(r.correct)}</span></div>
+            </div>
+          </div>`).join('');
+        detailHTML += '</div>';
+      }
+
+      if (correctItems.length > 0) {
+        detailHTML += `<div class="review-heading" style="margin-top:14px">Corecte (${correctItems.length})</div><div class="review-list">`;
+        detailHTML += correctItems.map(r => `
+          <div class="review-item">
+            <div class="review-icon correct-icon">&#10003;</div>
+            <div class="review-body">
+              <div class="review-spanish">${esc(r.q)}</div>
+              <div class="review-answer"><span class="correct-pick">${esc(r.correct)}</span></div>
+            </div>
+          </div>`).join('');
+        detailHTML += '</div>';
+      }
+    } else {
+      detailHTML = '<div style="font-size:0.8125rem;color:var(--text-faint)">Detalii indisponibile (quiz făcut înainte de actualizare)</div>';
+    }
+
+    return `<div class="history-item" id="hist-${idx}">
+      <div class="history-header" onclick="toggleHistory(${idx})">
+        <div class="history-score">${pct}%</div>
+        <div class="history-info">
+          <div class="history-title">${esc(h.title)}</div>
+          <div class="history-meta">
+            <span>${dateStr}, ${timeStr}</span>
+            <span>${h.score}/${h.total} puncte</span>
+            ${details.length > 0 ? `<span class="history-tag tag-correct">${correctCount} ✓</span><span class="history-tag tag-wrong">${wrongCount} ✕</span>` : ''}
+          </div>
+        </div>
+        <span class="history-chevron">›</span>
+      </div>
+      <div class="history-detail">${detailHTML}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHistory(idx) {
+  const el = document.getElementById('hist-' + idx);
+  if (el) el.classList.toggle('open');
+}
+
+// ── SPEECH ──
+function speak(text) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'es-ES';
+  utter.rate = 0.85;
+  speechSynthesis.speak(utter);
+}
+
+// ── UTILS ──
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ── THEME ──
+const THEMES = ['light', 'dark', 'night'];
+const THEME_ICONS = { light: '☀', dark: '☽', night: '✦' };
+
+function getTheme() {
+  return localStorage.getItem('es-theme') || 'light';
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = THEME_ICONS[theme] || '☀';
+  localStorage.setItem('es-theme', theme);
+}
+
+function cycleTheme() {
+  const current = getTheme();
+  const idx = THEMES.indexOf(current);
+  const next = THEMES[(idx + 1) % THEMES.length];
+  applyTheme(next);
+}
+
+// ── INIT ──
+applyTheme(getTheme());
+renderLibrary();
+
+// ── PWA ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
